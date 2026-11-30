@@ -28,6 +28,7 @@ According to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) , the `Unr
 
 ### Added
 -[#85](https://github.com/ARGOeu/quarkus-auth/pull/85) ARGO-6072 [QUARKUS-AUTH] - Add logs to check access mechanism
+-[#87](https://github.com/ARGOeu/quarkus-auth/pull/87) PCC-252 [quarkus-auth] Extend members listing with resource ID filtering
 
 ### Fixed
 

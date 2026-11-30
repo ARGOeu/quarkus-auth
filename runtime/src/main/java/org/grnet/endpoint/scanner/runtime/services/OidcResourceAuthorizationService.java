@@ -299,6 +299,52 @@ public class OidcResourceAuthorizationService implements ResourceAuthorizationSe
         return new PageResource<>(result, result.list, uriInfo);
     }
 
+    public PageResource<GroupUserResponse> getAllMembersByPageAndSize(int page, int size, String search, String resource, String resourceId, UriInfo uriInfo) {
+
+        if (StringUtils.isNotBlank(resourceId)
+                && StringUtils.isBlank(resource)) {
+
+            throw new BadRequestException(
+                    "resource_id cannot be specified without api_resource.");
+        }
+
+        var all = getApplicationMembers(authGroupManagement.getMembersGroupPath(), search);
+
+        if (StringUtils.isNotBlank(resource)) {
+
+            all = all.stream()
+                    .filter(user -> user.memberships != null
+                            && user.memberships.containsKey(resource))
+                    .map(user -> {
+
+                        var memberships = user.memberships.get(resource)
+                                .stream()
+                                .filter(membership ->
+                                        StringUtils.isBlank(resourceId)
+                                                || resourceId.equals(membership.name))
+                                .toList();
+
+                        user.memberships = Map.of(resource, memberships);
+
+                        return user;
+                    })
+                    .filter(user -> !user.memberships.get(resource).isEmpty())
+                    .toList();
+        }
+
+        var pages = partition(all, size);
+        var content = pages.getOrDefault(page, List.of());
+
+        var result = new PageQueryImpl<GroupUserResponse>();
+        result.list = content;
+        result.index = page;
+        result.count = all.size();
+        result.size = size;
+        result.page = Page.of(page, size);
+
+        return new PageResource<>(result, result.list, uriInfo);
+    }
+
     public List<GroupUserResponse> getApplicationMembers(String groupName, String search) {
 
         int first = 0;
