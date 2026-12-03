@@ -363,6 +363,7 @@ public class PersistenceResourceAuthorizationService implements ResourceAuthoriz
 
         userProfile.id = utility.getUserUniqueIdentifier();
         userProfile.username = actor.getId();
+        userProfile.uid = utility.getUserUid();
         userProfile.email = utility.getUserEmail();
         userProfile.name = utility.getUserName();
         userProfile.surname = utility.getUserSurname();

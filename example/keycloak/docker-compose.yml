@@ -1,7 +1,6 @@
 services:
   postgres:
     image: postgres:17
-    container_name: local-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: postgres2
@@ -22,7 +21,6 @@ services:
       context: .
       dockerfile: Dockerfile
     image: test1_keycloak
-    container_name: local-keycloak
     restart: unless-stopped
     depends_on:
       postgres:
@@ -45,28 +43,37 @@ services:
     volumes:
       - ./realms:/opt/keycloak/data/import
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/58080; echo -e 'GET /realms/master/.well-known/openid-configuration HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; cat <&3 | grep -q '200 OK'"]
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:9000/health/ready > /dev/null || exit 1"
+        ]
       interval: 10s
       timeout: 5s
-      retries: 2
+      retries: 20
+      start_period: 30s
 
   run-entitlements:
     image: test1_keycloak
-    container_name: local-run-entitlements
     depends_on:
-      - keycloak
+      keycloak:
+        condition: service_healthy
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/postgres2
       KC_DB_USERNAME: postgres
       KC_DB_PASSWORD: postgres
+      API_AUTH_ENTITLEMENTS_PARENT_GROUP: example
+      API_AUTH_ENTITLEMENTS_SUPER_ADMIN_ROLE: super_admin
     volumes:
       - ./init.sh:/tmp/init.sh
-
-    # Override entrypoint to run our script
     entrypoint: ["sh", "/tmp/init.sh"]
-
     restart: "no"
-
+    healthcheck:
+      test: [ "CMD", "test", "-f", "/tmp/entitlements-done" ]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+      start_period: 2s
 volumes:
   postgres_data:
