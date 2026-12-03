@@ -38,6 +38,11 @@ public class Utility {
         }
     }
 
+    public String getUserUid() {
+        return tokenIntrospection.getJsonObject()
+                .getString("preferred_username", null);
+    }
+
     public String getUserEmail() {
         return tokenIntrospection.getJsonObject().getString("email", null);
     }

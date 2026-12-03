@@ -50,6 +50,14 @@ public class UserProfileDto {
     @JsonProperty("surname")
     public String surname;
 
+    @Schema(type = SchemaType.STRING,
+            implementation = String.class,
+            description = "User's UID.",
+            example = "user1"
+    )
+    @JsonProperty("uid")
+    public String uid;
+
     @Schema(
             type = SchemaType.OBJECT,
             implementation = Map.class,
