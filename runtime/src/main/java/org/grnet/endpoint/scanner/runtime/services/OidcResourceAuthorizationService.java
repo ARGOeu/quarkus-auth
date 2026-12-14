@@ -224,6 +224,7 @@ public class OidcResourceAuthorizationService implements ResourceAuthorizationSe
         userProfile.email = utility.getUserEmail();
         userProfile.name = utility.getUserName();
         userProfile.surname = utility.getUserSurname();
+        userProfile.uid = utility.getUserUid();
 
         var entitlements = entitlementProvider.fetchEntitlements();
 
